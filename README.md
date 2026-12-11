@@ -18,6 +18,7 @@ Usa **Scuro** e **Chiaro** in cima alla pagina per cambiare tema. Lottery ricord
 - Ogni vincitore viene salvato nel browser prima di animarlo. Per riprendere dopo una chiusura, torna allo stesso indirizzo con lo stesso browser e profilo, scegli **Recupera ultima estrazione** e poi **Riprendi**. Il tabellone include l’ultimo biglietto salvato, anche se la chiusura è avvenuta durante l’animazione. Il primo biglietto di una nuova estrazione sostituisce la sessione precedente.
 - A estrazione conclusa trovi le liste per premio e per numero di biglietto, con un pulsante per stamparle o salvarle in PDF. Una persona può annotare a penna i biglietti durante l’evento.
 - Nel tabellone finale, **Cerca il tuo biglietto** dice se un numero ha vinto e mostra il premio assegnato. Segnala anche i numeri esclusi dall’estrazione.
+- Nel tabellone finale, **Scarica CSV** esporta i risultati dal primo all’ultimo premio. Il file contiene le colonne **Premio**, **Biglietto** e **Descrizione**. Se Excel mostra tutto in una colonna, importa il file da **Dati → Da testo/CSV** e scegli **Punto e virgola** come delimitatore.
 
 ## Proiettore e backup
 

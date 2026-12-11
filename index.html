@@ -9,7 +9,7 @@
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css?v=temi">
   <script defer src="draw.js?v=proiettore-backup"></script>
-  <script defer src="app.js?v=cerca-biglietto"></script>
+  <script defer src="app.js?v=risultati-csv"></script>
 </head>
 <body>
   <header class="topbar shell">
@@ -137,6 +137,7 @@
           <div id="report-actions" class="report-actions" hidden>
             <button type="button" class="secondary" id="by-prize">Lista premi</button>
             <button type="button" class="secondary" id="by-ticket">Lista numerica</button>
+            <button type="button" class="secondary" id="export-csv">Scarica CSV</button>
           </div>
         </aside>
       </div>
@@ -155,6 +156,7 @@
       <h3>Recupera e stampa</h3>
       <p>Ogni biglietto viene salvato prima dell’animazione. Dopo una chiusura accidentale, riapri Lottery allo stesso indirizzo, nello stesso browser e profilo, e usa <strong>Recupera ultima estrazione</strong>. L’ultimo biglietto salvato sarà già sul tabellone. A estrazione conclusa puoi stampare le liste dei premi e dei biglietti in ordine numerico o salvarle in PDF.</p>
       <p>A estrazione conclusa trovi anche <strong>Cerca il tuo biglietto</strong> nel tabellone. Inserisci il numero e premi <strong>Cerca</strong> per sapere se ha vinto e quale premio.</p>
+      <p>Dal tabellone finale puoi usare <strong>Scarica CSV</strong> per aprire i risultati in Excel. Il file contiene il numero del premio, il biglietto vincente e la descrizione.</p>
       <h3>Trasferisci un’estrazione</h3>
       <p>Dopo il primo biglietto usa <strong>Scarica backup</strong> per salvare in un file JSON i premi, le esclusioni e i risultati fino a quel momento. Sull’altro dispositivo apri Lottery e scegli <strong>Carica backup da file</strong> dalla schermata iniziale. Lottery riapre il palco in pausa se ci sono ancora premi da assegnare. Scarica un nuovo file dopo ciascun premio se vuoi conservare lo stato più recente.</p>
       <p class="hint">Durante l’evento, una persona può annotare a penna i biglietti. Se cancelli i dati del browser o cambi profilo, la sessione salvata potrebbe non essere disponibile.</p>

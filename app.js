@@ -221,17 +221,22 @@ async function leaveProjectorMode() {
   }
 }
 
-function downloadBackup(state) {
-  if (!state?.winners.length) return;
-  const contents = JSON.stringify({ format: 'lottery-backup', version: 1, session: state });
-  const url = URL.createObjectURL(new Blob([contents], { type: 'application/json' }));
+function downloadFile(contents, type, filename) {
+  const url = URL.createObjectURL(new Blob([contents], { type }));
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = `lottery-backup-${new Date().toISOString().slice(0, 10)}-${state.winners.length}-premi.json`;
+  anchor.download = filename;
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadBackup(state) {
+  if (!state?.winners.length) return;
+  const contents = JSON.stringify({ format: 'lottery-backup', version: 1, session: state });
+  const filename = `lottery-backup-${new Date().toISOString().slice(0, 10)}-${state.winners.length}-premi.json`;
+  downloadFile(contents, 'application/json', filename);
 }
 
 async function importBackup(file) {
@@ -411,9 +416,31 @@ function searchTicket(event) {
   }
 }
 
+function resultsByPrize(state) {
+  return state.winners.map((_, index) => engine.result(state, index)).reverse();
+}
+
+function csvText(value) {
+  // Protegge i testi che Excel potrebbe interpretare come formule o convertire in numeri.
+  const literal = /^\s*[=+\-@＝＋－＠]/u.test(value) || /^\d+$/.test(value) ? "'" + value : value;
+  return '"' + literal.replaceAll('"', '""') + '"';
+}
+
+function downloadResultsCsv() {
+  if (!session || busy || session.winners.length !== session.prizes.length) return;
+  const lines = ['Premio;Biglietto;Descrizione'];
+  for (const { rank, ticket, prize } of resultsByPrize(session)) {
+    lines.push([rank, ticket, csvText(prize)].join(';'));
+  }
+  // Il BOM UTF-8 permette a Excel di riconoscere gli accenti aprendo il file.
+  const contents = '\uFEFF' + lines.join('\r\n') + '\r\n';
+  const filename = `lottery-risultati-${new Date().toISOString().slice(0, 10)}.csv`;
+  downloadFile(contents, 'text/csv;charset=utf-8', filename);
+}
+
 function openReport(numeric) {
-  const rows = session.winners.map((_, index) => engine.result(session, index));
-  rows.sort(numeric ? (a, b) => a.ticket - b.ticket : (a, b) => a.rank - b.rank);
+  const rows = resultsByPrize(session);
+  if (numeric) rows.sort((a, b) => a.ticket - b.ticket);
   const heading = numeric ? 'Biglietti in ordine numerico' : 'Lista dei premi';
   $('report-title').textContent = heading;
   const table = $('report-table');
@@ -564,6 +591,7 @@ $('ticket-search').addEventListener('submit', searchTicket);
 $('ticket-number').addEventListener('input', () => showTicketSearchResult());
 $('by-prize').addEventListener('click', () => openReport(false));
 $('by-ticket').addEventListener('click', () => openReport(true));
+$('export-csv').addEventListener('click', downloadResultsCsv);
 $('print').addEventListener('click', () => window.print());
 $('sound').addEventListener('click', () => {
   setSound(!sound);
