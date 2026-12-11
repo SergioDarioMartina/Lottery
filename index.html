@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#15131c">
   <title>Lottery</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=recupero">
   <script defer src="draw.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -22,6 +22,13 @@
 
   <main class="shell">
     <section id="setup" class="setup-grid" aria-label="Preparazione">
+      <section id="recovery" class="recovery" aria-labelledby="recovery-title" hidden>
+        <div>
+          <h2 id="recovery-title">Estrazione salvata</h2>
+          <p id="recovery-summary"></p>
+        </div>
+        <button id="restore" class="primary" type="button">Recupera ultima estrazione</button>
+      </section>
       <div class="cover">
         <h1>Lottery<span>.</span></h1>
         <p>Un biglietto alla volta.</p>
@@ -35,10 +42,6 @@
 
       <form id="form" class="card settings">
         <h2>Prepara l’estrazione</h2>
-        <div id="recovery" class="recovery" hidden>
-          <p id="recovery-summary"></p>
-          <button id="restore" class="secondary" type="button">Recupera ultima estrazione</button>
-        </div>
         <div class="field-grid">
           <label>Biglietti venduti
             <input id="tickets" type="number" min="1" max="15000" step="1" value="100" required>

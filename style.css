@@ -115,8 +115,31 @@ input[type="file"] { font-size: .85rem; }
 .branding summary { cursor: pointer; color: var(--lavender); font-weight: 700; }
 .branding label, .branding p { margin-top: .65rem; }
 .hint { color: var(--muted); font-size: .85rem; font-weight: 400; }
-.recovery, .notice { padding: .85rem 1rem; border: 1px solid #6d5f86; border-radius: .7rem; background: #2b2339; overflow-wrap: anywhere; }
-.recovery button { margin-top: .5rem; }
+.notice { padding: .85rem 1rem; border: 1px solid #6d5f86; border-radius: .7rem; background: #2b2339; overflow-wrap: anywhere; }
+.recovery {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem 1.25rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--lavender);
+  border-radius: 1rem;
+  background: #2b2339;
+  overflow-wrap: anywhere;
+}
+.recovery > div { flex: 1 1 15rem; min-width: 0; }
+.recovery h2 { font-size: 1.15rem; }
+.recovery p { color: var(--muted); margin-top: .3rem; }
+.recovery .primary {
+  justify-content: center;
+  min-height: 48px;
+  max-width: 100%;
+  background: var(--lavender);
+  text-align: center;
+}
+.recovery .primary:hover { background: #e3d7ff; }
 .error { color: #ffb7bf; overflow-wrap: anywhere; }
 
 .live { padding-block: clamp(1.5rem, 4vw, 3rem); }
@@ -245,6 +268,7 @@ td:last-child { width: 100%; }
   .cover { min-height: 208px; }
   .cover-art { inset: 25% 0 0 47%; }
   .field-grid { grid-template-columns: 1fr; }
+  .recovery .primary { width: 100%; }
   .live-top { align-items: flex-start; }
   .live-top button { font-size: .83rem; }
   .stage { min-height: 366px; }
