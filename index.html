@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#15131c">
   <title>Lottery</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=cerca-biglietto">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css?v=temi">
   <script defer src="draw.js?v=proiettore-backup"></script>
   <script defer src="app.js?v=cerca-biglietto"></script>
 </head>
@@ -14,6 +15,10 @@
   <header class="topbar shell">
     <div class="wordmark"><span class="mark" aria-hidden="true">✳</span><img id="brand-logo" alt="Logo dell’evento" hidden><span id="brand-name">Lottery</span></div>
     <nav aria-label="Comandi">
+      <div class="theme-picker" role="group" aria-label="Tema">
+        <button id="theme-dark" class="quiet" type="button" aria-pressed="true">Scuro</button>
+        <button id="theme-light" class="quiet" type="button" aria-pressed="false">Chiaro</button>
+      </div>
       <button id="sound" class="quiet" type="button" aria-pressed="true">Audio</button>
       <button id="guide" class="quiet" type="button">Istruzioni</button>
       <button id="new" class="quiet" type="button" hidden>Nuova estrazione</button>

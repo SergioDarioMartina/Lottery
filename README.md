@@ -4,6 +4,8 @@ Strumento per condurre un’estrazione in presenza, con un palco animato e un ta
 
 ## Preparazione
 
+Usa **Scuro** e **Chiaro** in cima alla pagina per cambiare tema. Lottery ricorda la scelta nello stesso browser.
+
 1. Indica il totale dei biglietti venduti, da 1 a 15.000, e il numero di premi.
 2. Scrivi i premi in ordine dal primo all’ultimo, uno per riga. Lottery elimina le righe vuote e controlla che il conteggio corrisponda.
 3. Inserisci, se necessario, i numeri da escludere, uno per riga. Il programma usa solo gli interi validi e conta ciascuna esclusione una volta. Segnala se i biglietti disponibili sono meno dei premi.
