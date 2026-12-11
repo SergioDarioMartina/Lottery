@@ -151,11 +151,13 @@ function renderControls() {
   $('draw').disabled = paused || complete;
   $('pause').hidden = complete;
   $('pause').textContent = paused ? 'Riprendi' : 'Metti in pausa';
-  $('backup-live').hidden = session.winners.length === 0;
+  $('backup-live').hidden = Boolean(session.isTest) || session.winners.length === 0;
   $('new').disabled = false;
   $('stage').dataset.canDraw = String(!paused && !complete);
   $('report-actions').hidden = !complete;
   $('ticket-search').hidden = !complete;
+  $('summary-view').hidden = !complete;
+  if (!complete && document.body.classList.contains('summary-mode')) setSummaryMode(false);
   $('status').textContent = complete ? 'Estrazione conclusa' : paused ? 'In pausa' : 'Estrazione attiva';
   $('status').dataset.state = complete ? 'complete' : paused ? 'paused' : 'active';
   const next = session.prizes.length - session.winners.length;
@@ -167,6 +169,9 @@ function openStage(state, restored) {
   session = state;
   pool = engine.remaining(state);
   paused = restored;
+  setProjectorMode(false);
+  setSummaryMode(false);
+  $('test-banner').hidden = !state.isTest;
   $('setup').hidden = true;
   $('live').hidden = false;
   $('new').hidden = false;
@@ -196,13 +201,129 @@ function resumeStage(state) {
   $('logo').value = '';
   $('start').disabled = false;
   updateBrand();
+  updateLiveCounts();
   openStage(state, true);
+}
+
+function updateLiveCounts() {
+  const total = $('tickets').valueAsNumber;
+  const count = $('prize-count').valueAsNumber;
+  const prizes = engine.lines($('prizes').value);
+  const prizeHint = $('prizes-count-hint');
+  if (Number.isInteger(count) && count >= 1 && count <= 15000) {
+    const diff = prizes.length - count;
+    prizeHint.textContent = diff === 0 ? `${prizes.length} / ${count} premi inseriti` :
+      diff > 0 ? `${prizes.length} / ${count} premi inseriti (${diff} in più)` :
+      `${prizes.length} / ${count} premi inseriti`;
+    prizeHint.dataset.state = diff === 0 ? 'ok' : 'warn';
+  } else {
+    prizeHint.textContent = `${prizes.length} righe inserite`;
+    prizeHint.dataset.state = '';
+  }
+
+  const excludedHint = $('excluded-count-hint');
+  if (Number.isInteger(total) && total >= 1 && total <= 15000) {
+    const excluded = engine.parseExclusions(engine.lines($('excluded').value), total);
+    const available = total - excluded.length;
+    const enough = !Number.isInteger(count) || count < 1 || available >= count;
+    excludedHint.textContent = `${excluded.length.toLocaleString('it-IT')} esclusi · ${available.toLocaleString('it-IT')} disponibili`;
+    excludedHint.dataset.state = enough ? '' : 'warn';
+  } else {
+    excludedHint.textContent = 'Inserisci un totale biglietti da 1 a 15.000';
+    excludedHint.dataset.state = 'warn';
+  }
+}
+
+async function importPrizes(file) {
+  if (!file) return;
+  message('setup-error');
+  try {
+    const prizes = engine.parsePrizesText(await file.text(), file.name);
+    if (!prizes.length) {
+      throw new Error('Il file selezionato non contiene premi validi.');
+    }
+    $('prizes').value = prizes.join('\n');
+    if (prizes.length <= 15000) $('prize-count').value = prizes.length;
+    updateLiveCounts();
+  } catch (error) {
+    message('setup-error', error.message || 'Impossibile leggere il file dei premi.');
+  }
+}
+
+function renderSummaryBoard() {
+  if (!session) return;
+  const rows = resultsByPrize(session);
+  const podiumFragment = document.createDocumentFragment();
+  for (const { rank, ticket, prize } of rows.slice(0, 3)) {
+    const card = document.createElement('div');
+    const rankEl = document.createElement('span');
+    const ticketEl = document.createElement('strong');
+    const prizeEl = document.createElement('span');
+    card.className = 'summary-podium-card';
+    card.dataset.rank = String(rank);
+    rankEl.className = 'summary-rank';
+    prizeEl.className = 'summary-prize';
+    rankEl.textContent = `${rank}° premio`;
+    ticketEl.textContent = ticket;
+    prizeEl.textContent = prize;
+    card.append(rankEl, ticketEl, prizeEl);
+    podiumFragment.append(card);
+  }
+  $('summary-podium').replaceChildren(podiumFragment);
+
+  const rest = rows.slice(3);
+  const listFragment = document.createDocumentFragment();
+  for (const { rank, ticket, prize } of rest) {
+    const item = document.createElement('li');
+    const rankEl = document.createElement('span');
+    const prizeEl = document.createElement('span');
+    const ticketEl = document.createElement('strong');
+    rankEl.className = 'summary-rank';
+    prizeEl.className = 'summary-prize';
+    rankEl.textContent = `${rank}°`;
+    prizeEl.textContent = prize;
+    ticketEl.textContent = ticket;
+    item.append(rankEl, prizeEl, ticketEl);
+    listFragment.append(item);
+  }
+  $('summary-list').replaceChildren(listFragment);
+  $('summary-list').hidden = rest.length === 0;
+}
+
+function setSummaryMode(enabled) {
+  document.body.classList.toggle('summary-mode', enabled);
+  $('summary-board').hidden = !enabled;
+  $('summary-view').setAttribute('aria-pressed', String(enabled));
+  $('summary-view').textContent = enabled ? 'Esci da riepilogo' : 'Schermata riepilogativa';
+  if (enabled) {
+    setProjectorMode(false);
+    renderSummaryBoard();
+  }
+}
+
+async function enterSummaryMode() {
+  setSummaryMode(true);
+  try {
+    if (document.fullscreenEnabled && !document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch {
+    // La schermata riepilogativa resta disponibile anche senza schermo intero.
+  }
+}
+
+async function leaveSummaryMode() {
+  setSummaryMode(false);
+  if (document.fullscreenElement === document.documentElement) {
+    try { await document.exitFullscreen(); } catch {}
+  }
 }
 
 function setProjectorMode(enabled) {
   document.body.classList.toggle('projector-mode', enabled);
   $('projector').setAttribute('aria-pressed', String(enabled));
   $('projector').textContent = enabled ? 'Esci da proiettore' : 'Modalità proiettore';
+  if (enabled && document.body.classList.contains('summary-mode')) setSummaryMode(false);
 }
 
 async function enterProjectorMode() {
@@ -313,6 +434,14 @@ function confetti(finale) {
 }
 
 function persistDraw() {
+  if (session.isTest) {
+    const index = engine.randomIndex(pool.length);
+    const winner = pool[index];
+    session.winners.push(winner);
+    pool[index] = pool[pool.length - 1];
+    pool.pop();
+    return engine.result(session, session.winners.length - 1);
+  }
   let latest;
   try {
     latest = localStorage.getItem(sessionKey);
@@ -503,8 +632,45 @@ $('form').addEventListener('submit', event => {
   }
 });
 
+$('start-test').addEventListener('click', () => {
+  if (importing || $('start').disabled) return;
+  message('setup-error');
+  try {
+    const rawTotal = $('tickets').valueAsNumber;
+    const total = Number.isInteger(rawTotal) && rawTotal >= 1 && rawTotal <= 15000 ? rawTotal : 50;
+    const rawCount = $('prize-count').valueAsNumber;
+    const enteredPrizes = engine.lines($('prizes').value);
+    let prizes = enteredPrizes;
+    let count = Number.isInteger(rawCount) && rawCount >= 1 && rawCount <= 15000 ? rawCount : 5;
+    if (!prizes.length) {
+      count = Math.min(count, total);
+      prizes = Array.from({ length: count }, (_, i) => `Premio di prova ${i + 1}`);
+    } else {
+      count = prizes.length;
+    }
+    const state = engine.prepare(
+      total, count, prizes, engine.lines($('excluded').value),
+      $('title').value.trim() || 'Lottery', logo
+    );
+    state.isTest = true;
+    openStage(state, false);
+  } catch (error) {
+    message('setup-error', error.message);
+  }
+});
+
 $('prizes').addEventListener('blur', () => {
   $('prizes').value = engine.lines($('prizes').value).join('\n');
+  updateLiveCounts();
+});
+for (const id of ['tickets', 'prize-count', 'prizes', 'excluded']) {
+  $(id).addEventListener('input', updateLiveCounts);
+}
+$('prizes-import').addEventListener('click', () => $('prizes-file').click());
+$('prizes-file').addEventListener('change', () => {
+  const file = $('prizes-file').files[0];
+  $('prizes-file').value = '';
+  importPrizes(file);
 });
 $('title').addEventListener('input', updateBrand);
 $('logo').addEventListener('change', async () => {
@@ -551,24 +717,35 @@ $('backup-saved').addEventListener('click', () => {
   downloadBackup(savedSession);
 });
 $('backup-live').addEventListener('click', () => downloadBackup(session));
+$('summary-view').addEventListener('click', () => {
+  if (document.body.classList.contains('summary-mode')) leaveSummaryMode();
+  else enterSummaryMode();
+});
 $('projector').addEventListener('click', () => {
   if (document.body.classList.contains('projector-mode')) leaveProjectorMode();
   else enterProjectorMode();
 });
 document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement) setProjectorMode(false);
+  if (!document.fullscreenElement) {
+    setProjectorMode(false);
+    setSummaryMode(false);
+  }
 });
 $('new').addEventListener('click', () => {
   if (busy) return;
-  if (session.winners.length > 0 && session.winners.length < session.prizes.length &&
+  if (!session.isTest && session.winners.length > 0 && session.winners.length < session.prizes.length &&
       !confirm('Vuoi lasciare il palco e tornare alla preparazione?')) return;
   stopSounds();
   session = null;
+  setProjectorMode(false);
+  setSummaryMode(false);
+  $('test-banner').hidden = true;
   $('setup').hidden = false;
   $('live').hidden = true;
   $('new').hidden = true;
   applyBrand($('title').value.trim() || 'Lottery', logo);
   refreshRecovery();
+  updateLiveCounts();
   $('tickets').focus();
 });
 $('draw').addEventListener('click', draw);
@@ -577,9 +754,9 @@ $('stage').addEventListener('click', event => {
 });
 $('pause').addEventListener('click', togglePause);
 window.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && document.body.classList.contains('projector-mode') &&
-      !document.querySelector('dialog[open]')) {
-    leaveProjectorMode();
+  if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+    if (document.body.classList.contains('summary-mode')) leaveSummaryMode();
+    else if (document.body.classList.contains('projector-mode')) leaveProjectorMode();
   }
   if (event.key === 'F2' && !event.repeat && session && !document.querySelector('dialog[open]')) {
     event.preventDefault();
@@ -601,7 +778,7 @@ window.addEventListener('storage', event => {
   if (!session && (event.key === sessionKey || event.key === null)) refreshRecovery();
 });
 window.addEventListener('beforeunload', event => {
-  if (session && (busy || (session.winners.length > 0 && session.winners.length < session.prizes.length))) {
+  if (session && !session.isTest && (busy || (session.winners.length > 0 && session.winners.length < session.prizes.length))) {
     event.preventDefault();
     event.returnValue = '';
   }
@@ -610,3 +787,4 @@ window.addEventListener('beforeunload', event => {
 try { setSound(localStorage.getItem(soundKey) !== 'false'); } catch { setSound(true); }
 restoreBrand();
 refreshRecovery();
+updateLiveCounts();

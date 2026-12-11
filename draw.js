@@ -16,6 +16,77 @@ const LotteryDraw = (() => {
       /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(logo));
   }
 
+  function parseExclusions(exclusions, total) {
+    const excluded = new Set();
+    const limit = validCount(total) ? total : maxTickets;
+    for (const entry of exclusions) {
+      if (typeof entry === 'number') {
+        if (Number.isInteger(entry) && entry >= 1 && entry <= limit) excluded.add(entry);
+        continue;
+      }
+      const text = String(entry).trim();
+      if (/^\d+$/.test(text)) {
+        const n = Number(text);
+        if (n >= 1 && n <= limit) excluded.add(n);
+        continue;
+      }
+      const range = /^(\d+)\s*[-–]\s*(\d+)$/.exec(text);
+      if (range) {
+        const a = Number(range[1]);
+        const b = Number(range[2]);
+        const from = Math.max(1, Math.min(a, b));
+        const to = Math.min(limit, Math.max(a, b));
+        for (let n = from; n <= to; n++) excluded.add(n);
+      }
+    }
+    return [...excluded].sort((a, b) => a - b);
+  }
+
+  function parseCsvRow(line, delimiter) {
+    const cells = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQuotes) {
+        if (ch === '"' && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          current += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === delimiter) {
+        cells.push(current.trim());
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    cells.push(current.trim());
+    return cells;
+  }
+
+  function parsePrizesText(text, filename = '') {
+    const rawLines = lines(text);
+    if (!filename.toLowerCase().endsWith('.csv')) return rawLines;
+    const delimiter = rawLines.some(line => line.includes(';')) ? ';' : ',';
+    const rows = rawLines.map(line => parseCsvRow(line, delimiter).filter(Boolean)).filter(row => row.length > 0);
+    if (!rows.length) return [];
+    const first = rows[0].map(cell => cell.toLowerCase());
+    const hasHeader = first.length >= 2 && /^(premio|posizione|rank)$/.test(first[0]) &&
+      first.some(cell => /^(descrizione|premio|prize|nome)$/.test(cell));
+    const dataRows = hasHeader ? rows.slice(1) : rows;
+    return dataRows.map(row => {
+      if (row.length >= 3 && /^\d+[°.]?$/.test(row[0]) && /^\d+$/.test(row[1])) return row[2];
+      if (row.length >= 2 && /^\d+[°.]?$/.test(row[0])) return row[1];
+      return row[0];
+    }).filter(Boolean);
+  }
+
   function prepare(total, count, prizes, exclusions, title, logo) {
     if (!validCount(total) || !validCount(count)) {
       throw new Error('Inserisci numeri interi da 1 a 15.000 per biglietti e premi.');
@@ -23,7 +94,7 @@ const LotteryDraw = (() => {
     if (prizes.length !== count) {
       throw new Error(`Hai indicato ${count} premi, ma la lista contiene ${prizes.length} righe compilate.`);
     }
-    const excluded = [...new Set(exclusions.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= total))];
+    const excluded = parseExclusions(exclusions, total);
     const available = total - excluded.length;
     if (count > available) {
       throw new Error(`Dopo le esclusioni rimangono ${available} biglietti per ${count} premi. Cambia le esclusioni o riduci i premi.`);
@@ -95,5 +166,5 @@ const LotteryDraw = (() => {
     return { rank, prize: state.prizes[rank - 1], ticket: state.winners[index] };
   }
 
-  return { lines, validLogo, prepare, readSession, readBackup, remaining, randomIndex, result };
+  return { lines, validLogo, parseExclusions, parsePrizesText, prepare, readSession, readBackup, remaining, randomIndex, result };
 })();
