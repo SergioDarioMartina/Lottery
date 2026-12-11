@@ -239,7 +239,8 @@ td:last-child { width: 100%; }
 }
 @media (max-width: 480px) {
   .shell { width: calc(100% - 1.2rem); }
-  .topbar { padding-block: .5rem; gap: .35rem; }
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: .5rem; gap: .35rem; }
+  .topbar nav { justify-content: flex-start; }
   .topbar .quiet { padding: .35rem .45rem; font-size: .8rem; }
   .cover { min-height: 208px; }
   .cover-art { inset: 25% 0 0 47%; }
