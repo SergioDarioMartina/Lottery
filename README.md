@@ -16,6 +16,13 @@ Strumento per condurre un’estrazione in presenza, con un palco animato e un ta
 - Ogni vincitore viene salvato nel browser prima di animarlo. Per riprendere dopo una chiusura, torna allo stesso indirizzo con lo stesso browser e profilo, scegli **Recupera ultima estrazione** e poi **Riprendi**. Il tabellone include l’ultimo biglietto salvato, anche se la chiusura è avvenuta durante l’animazione. Il primo biglietto di una nuova estrazione sostituisce la sessione precedente.
 - A estrazione conclusa trovi le liste per premio e per numero di biglietto, con un pulsante per stamparle o salvarle in PDF. Una persona può annotare a penna i biglietti durante l’evento.
 
+## Proiettore e backup
+
+- Sul palco scegli **Modalità proiettore** per ingrandire il biglietto e il premio. Lottery attiva anche lo schermo intero quando il browser lo consente. Usa **Esci da proiettore** o **Esc** per rivedere il tabellone.
+- Dopo il primo premio estratto, premi **Scarica backup** dal palco o dal riquadro **Estrazione salvata**. Il file JSON contiene premi, biglietti esclusi, risultati già estratti, titolo e logo.
+- Per riprendere su un altro dispositivo, apri Lottery e scegli **Carica backup da file** nella schermata iniziale. Il palco si riapre in pausa se ci sono premi rimasti. Se nel browser esiste già una sessione diversa, Lottery chiede conferma prima di sostituirla.
+- Il file rappresenta il momento in cui è stato scaricato. Scarica una copia aggiornata dopo ciascun premio se vuoi poter ripartire dallo stato più recente.
+
 ## Condizioni d’uso
 
 Lottery è uno **strumento di estrazione**. L’organizzatore è responsabile di verificare le norme applicabili e di provvedere alle eventuali autorizzazioni, comunicazioni al Comune e agli altri adempimenti. **Da usare solo per eventi autorizzati.** Il programma è fornito senza garanzie.

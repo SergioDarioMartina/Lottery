@@ -43,12 +43,26 @@ const LotteryDraw = (() => {
         !validLogo(state.logo)) {
       throw new Error('Sessione non valida.');
     }
+    if (state.excluded.length + state.winners.length > state.total) {
+      throw new Error('La sessione contiene troppi numeri.');
+    }
     const used = [...state.excluded, ...state.winners];
     if (new Set(used).size !== used.length ||
         used.some(n => !Number.isInteger(n) || n < 1 || n > state.total) ||
         state.prizes.length > state.total - state.excluded.length) {
       throw new Error('La sessione contiene numeri non validi.');
     }
+    const { version, total, prizes, excluded, title, logo, winners } = state;
+    return { version, total, prizes, excluded, title, logo, winners };
+  }
+
+  function readBackup(raw) {
+    const backup = JSON.parse(raw);
+    if (backup?.format !== 'lottery-backup' || backup.version !== 1) {
+      throw new Error('Formato del backup non riconosciuto.');
+    }
+    const state = readSession(JSON.stringify(backup.session));
+    if (!state) throw new Error('Il backup non contiene un’estrazione.');
     return state;
   }
 
@@ -81,5 +95,5 @@ const LotteryDraw = (() => {
     return { rank, prize: state.prizes[rank - 1], ticket: state.winners[index] };
   }
 
-  return { lines, validLogo, prepare, readSession, remaining, randomIndex, result };
+  return { lines, validLogo, prepare, readSession, readBackup, remaining, randomIndex, result };
 })();

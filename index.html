@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#15131c">
   <title>Lottery</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=recupero">
-  <script defer src="draw.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=proiettore-backup">
+  <script defer src="draw.js?v=proiettore-backup"></script>
+  <script defer src="app.js?v=proiettore-backup"></script>
 </head>
 <body>
   <header class="topbar shell">
@@ -27,7 +27,10 @@
           <h2 id="recovery-title">Estrazione salvata</h2>
           <p id="recovery-summary"></p>
         </div>
-        <button id="restore" class="primary" type="button">Recupera ultima estrazione</button>
+        <div class="recovery-actions">
+          <button id="restore" class="primary" type="button">Recupera ultima estrazione</button>
+          <button id="backup-saved" class="secondary" type="button">Scarica backup</button>
+        </div>
       </section>
       <div class="cover">
         <h1>Lottery<span>.</span></h1>
@@ -42,6 +45,10 @@
 
       <form id="form" class="card settings">
         <h2>Prepara l’estrazione</h2>
+        <div class="backup-import">
+          <button id="backup-open" class="secondary" type="button">Carica backup da file</button>
+          <input id="backup-file" type="file" accept=".json,application/json" hidden>
+        </div>
         <div class="field-grid">
           <label>Biglietti venduti
             <input id="tickets" type="number" min="1" max="15000" step="1" value="100" required>
@@ -80,7 +87,11 @@
           <p id="status" class="status"></p>
           <h1 id="live-title" tabindex="-1">Palco dell’estrazione</h1>
         </div>
-        <button id="pause" class="secondary" type="button" title="Scorciatoia F2">Metti in pausa</button>
+        <div class="live-actions">
+          <button id="backup-live" class="secondary" type="button" hidden>Scarica backup</button>
+          <button id="projector" class="secondary" type="button" aria-pressed="false">Modalità proiettore</button>
+          <button id="pause" class="secondary" type="button" title="Scorciatoia F2">Metti in pausa</button>
+        </div>
       </div>
       <div class="live-grid">
         <section id="stage" class="stage" data-phase="ready" aria-label="Biglietto estratto">
@@ -125,8 +136,11 @@
       <p>Indica da 1 a 15.000 biglietti e inserisci i premi dal primo all’ultimo, uno per riga. Le righe vuote vengono tolte. I biglietti esclusi devono essere interi tra 1 e il totale. Ripetere un’esclusione non cambia il conteggio.</p>
       <h3>Estrai</h3>
       <p>Apri il palco e fai clic sul biglietto o sul pulsante di estrazione. Ogni clic sorteggia un biglietto tra quelli rimasti. Si parte dall’ultimo premio e si arriva al primo. Puoi usare F2 per mettere in pausa o riprendere.</p>
+      <p>Usa <strong>Modalità proiettore</strong> per ingrandire il biglietto e il nome del premio. Per tornare al tabellone premi <strong>Esci da proiettore</strong> oppure Esc.</p>
       <h3>Recupera e stampa</h3>
       <p>Ogni biglietto viene salvato prima dell’animazione. Dopo una chiusura accidentale, riapri Lottery allo stesso indirizzo, nello stesso browser e profilo, e usa <strong>Recupera ultima estrazione</strong>. L’ultimo biglietto salvato sarà già sul tabellone. A estrazione conclusa puoi stampare le liste dei premi e dei biglietti in ordine numerico o salvarle in PDF.</p>
+      <h3>Trasferisci un’estrazione</h3>
+      <p>Dopo il primo biglietto usa <strong>Scarica backup</strong> per salvare in un file JSON i premi, le esclusioni e i risultati fino a quel momento. Sull’altro dispositivo apri Lottery e scegli <strong>Carica backup da file</strong> dalla schermata iniziale. Lottery riapre il palco in pausa se ci sono ancora premi da assegnare. Scarica un nuovo file dopo ciascun premio se vuoi conservare lo stato più recente.</p>
       <p class="hint">Durante l’evento, una persona può annotare a penna i biglietti. Se cancelli i dati del browser o cambi profilo, la sessione salvata potrebbe non essere disponibile.</p>
       <p class="notice">Lottery è uno <strong>strumento di estrazione</strong>. L’organizzatore è responsabile di verificare le norme applicabili e di provvedere alle eventuali autorizzazioni, comunicazioni al Comune e agli altri adempimenti. <strong>Da usare solo per eventi autorizzati.</strong> Il programma è fornito senza garanzie.</p>
     </div>

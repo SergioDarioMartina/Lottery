@@ -26,6 +26,11 @@ let logoRequest = 0;
 let busy = false;
 let paused = false;
 let sound = true;
+let importing = false;
+
+function withDrawLock(action) {
+  return navigator.locks ? navigator.locks.request(sessionKey, action) : action();
+}
 
 function message(id, value = '') {
   $(id).textContent = value;
@@ -146,6 +151,7 @@ function renderControls() {
   $('draw').disabled = paused || complete;
   $('pause').hidden = complete;
   $('pause').textContent = paused ? 'Riprendi' : 'Metti in pausa';
+  $('backup-live').hidden = session.winners.length === 0;
   $('new').disabled = false;
   $('stage').dataset.canDraw = String(!paused && !complete);
   $('report-actions').hidden = !complete;
@@ -173,6 +179,93 @@ function openStage(state, restored) {
   displayResult(engine.result(state, Math.max(0, state.winners.length - 1)));
   renderControls();
   $('live-title').focus();
+}
+
+function resumeStage(state) {
+  $('tickets').value = state.total;
+  $('prize-count').value = state.prizes.length;
+  $('prizes').value = state.prizes.join('\n');
+  $('excluded').value = state.excluded.join('\n');
+  $('title').value = state.title;
+  logoRequest++;
+  logo = state.logo;
+  $('logo').value = '';
+  $('start').disabled = false;
+  updateBrand();
+  openStage(state, true);
+}
+
+function setProjectorMode(enabled) {
+  document.body.classList.toggle('projector-mode', enabled);
+  $('projector').setAttribute('aria-pressed', String(enabled));
+  $('projector').textContent = enabled ? 'Esci da proiettore' : 'Modalità proiettore';
+}
+
+async function enterProjectorMode() {
+  setProjectorMode(true);
+  try {
+    if (document.fullscreenEnabled) await document.documentElement.requestFullscreen();
+  } catch {
+    // Il palco ingrandito resta disponibile anche senza lo schermo intero.
+  }
+}
+
+async function leaveProjectorMode() {
+  setProjectorMode(false);
+  if (document.fullscreenElement === document.documentElement) {
+    try { await document.exitFullscreen(); } catch {}
+  }
+}
+
+function downloadBackup(state) {
+  if (!state?.winners.length) return;
+  const contents = JSON.stringify({ format: 'lottery-backup', version: 1, session: state });
+  const url = URL.createObjectURL(new Blob([contents], { type: 'application/json' }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `lottery-backup-${new Date().toISOString().slice(0, 10)}-${state.winners.length}-premi.json`;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importBackup(file) {
+  if (importing || session || !file) return;
+  importing = true;
+  $('backup-open').disabled = true;
+  message('setup-error');
+  try {
+    let restored;
+    try {
+      restored = engine.readBackup(await file.text());
+    } catch {
+      throw new Error('Non riesco ad aprire il file. Scegli un backup JSON valido creato da Lottery.');
+    }
+
+    const previous = localStorage.getItem(sessionKey);
+    const raw = JSON.stringify(restored);
+    if (previous !== null && previous !== raw &&
+        !confirm(`Caricare «${restored.title}» con ${restored.winners.length} premi estratti? Il backup sostituirà l’estrazione salvata in questo browser.`)) return;
+
+    await withDrawLock(() => {
+      if (localStorage.getItem(sessionKey) !== previous) {
+        throw new Error('L’estrazione salvata è cambiata in un’altra scheda. Riprova a caricare il backup.');
+      }
+      try {
+        localStorage.setItem(sessionKey, raw);
+      } catch {
+        throw new Error('Il browser non ha potuto salvare il backup. Verifica che ci sia spazio disponibile.');
+      }
+      savedRaw = raw;
+    });
+    resumeStage(restored);
+  } catch (error) {
+    message('setup-error', error.message || 'Impossibile caricare il backup.');
+  } finally {
+    importing = false;
+    $('backup-open').disabled = false;
+  }
 }
 
 function animateTicket(result) {
@@ -243,13 +336,12 @@ async function draw() {
   $('draw').disabled = true;
   $('new').disabled = true;
   $('pause').disabled = true;
+  $('backup-live').disabled = true;
   $('stage').dataset.canDraw = 'false';
   message('draw-error');
   play('draw');
   try {
-    const result = navigator.locks
-      ? await navigator.locks.request(sessionKey, persistDraw)
-      : persistDraw();
+    const result = await withDrawLock(persistDraw);
     displayResult({ ...result, ticket: undefined });
     $('status').textContent = 'Estrazione in corso';
     $('stage-note').textContent = 'Attendi il biglietto vincente…';
@@ -270,9 +362,11 @@ async function draw() {
   } finally {
     busy = false;
     $('pause').disabled = false;
+    $('backup-live').disabled = false;
     renderControls();
     if (restoreFocus && document.activeElement === document.body) {
-      ($('draw').hidden ? $('by-prize') : $('draw')).focus();
+      const finalControl = document.body.classList.contains('projector-mode') ? 'projector' : 'by-prize';
+      ($('draw').hidden ? $(finalControl) : $('draw')).focus();
     }
   }
 }
@@ -331,7 +425,7 @@ async function readLogo(file) {
 
 $('form').addEventListener('submit', event => {
   event.preventDefault();
-  if ($('start').disabled) return;
+  if (importing || $('start').disabled) return;
   message('setup-error');
   try {
     const prizes = engine.lines($('prizes').value);
@@ -381,20 +475,27 @@ $('remove-logo').addEventListener('click', () => {
 });
 
 $('restore').addEventListener('click', () => {
+  if (importing) return;
   refreshRecovery();
-  if (savedSession) {
-    $('tickets').value = savedSession.total;
-    $('prize-count').value = savedSession.prizes.length;
-    $('prizes').value = savedSession.prizes.join('\n');
-    $('excluded').value = savedSession.excluded.join('\n');
-    $('title').value = savedSession.title;
-    logoRequest++;
-    logo = savedSession.logo;
-    $('logo').value = '';
-    $('start').disabled = false;
-    updateBrand();
-    openStage(savedSession, true);
-  }
+  if (savedSession) resumeStage(savedSession);
+});
+$('backup-open').addEventListener('click', () => $('backup-file').click());
+$('backup-file').addEventListener('change', () => {
+  const file = $('backup-file').files[0];
+  $('backup-file').value = '';
+  importBackup(file);
+});
+$('backup-saved').addEventListener('click', () => {
+  refreshRecovery();
+  downloadBackup(savedSession);
+});
+$('backup-live').addEventListener('click', () => downloadBackup(session));
+$('projector').addEventListener('click', () => {
+  if (document.body.classList.contains('projector-mode')) leaveProjectorMode();
+  else enterProjectorMode();
+});
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) setProjectorMode(false);
 });
 $('new').addEventListener('click', () => {
   if (busy) return;
@@ -415,6 +516,10 @@ $('stage').addEventListener('click', event => {
 });
 $('pause').addEventListener('click', togglePause);
 window.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.body.classList.contains('projector-mode') &&
+      !document.querySelector('dialog[open]')) {
+    leaveProjectorMode();
+  }
   if (event.key === 'F2' && !event.repeat && session && !document.querySelector('dialog[open]')) {
     event.preventDefault();
     togglePause();

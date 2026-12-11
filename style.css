@@ -129,7 +129,10 @@ input[type="file"] { font-size: .85rem; }
   background: #2b2339;
   overflow-wrap: anywhere;
 }
-.recovery > div { flex: 1 1 15rem; min-width: 0; }
+.recovery > :first-child { flex: 1 1 15rem; min-width: 0; }
+.recovery-actions, .live-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.live-actions { justify-content: flex-end; }
+.backup-import { border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
 .recovery h2 { font-size: 1.15rem; }
 .recovery p { color: var(--muted); margin-top: .3rem; }
 .recovery .primary {
@@ -253,6 +256,20 @@ th, td { padding: .52rem .36rem; border-bottom: 1px solid var(--line); overflow-
 th:nth-child(2), td:nth-child(2) { white-space: nowrap; }
 td:last-child { width: 100%; }
 
+.projector-mode .topbar,
+.projector-mode .ledger,
+.projector-mode #backup-live { display: none; }
+.projector-mode main.shell { width: calc(100% - 2rem); max-width: none; }
+.projector-mode .live { padding-block: 1rem; }
+.projector-mode .live-top { flex-wrap: wrap; margin-bottom: .75rem; }
+.projector-mode .live-top h1 { font-size: clamp(1.25rem, 2.5vw, 2rem); }
+.projector-mode .live-grid { grid-template-columns: minmax(0, 1fr); }
+.projector-mode .stage { min-height: 74vh; min-height: 74svh; }
+.projector-mode .stage-heading h2 { font-size: clamp(1.45rem, 5vw, 4rem); }
+.projector-mode .stage-rank { font-size: clamp(.85rem, 2vw, 1.4rem); }
+.projector-mode .ticket { --slot: clamp(5.4rem, 19vw, 17rem); width: min(100%, 960px); }
+.projector-mode .digits { font-size: clamp(2.4rem, 15vw, 14rem); }
+
 @media (max-width: 900px) {
   .shell { width: calc(100% - 2rem); }
   .setup-grid, .live-grid { grid-template-columns: 1fr; }
@@ -268,8 +285,9 @@ td:last-child { width: 100%; }
   .cover { min-height: 208px; }
   .cover-art { inset: 25% 0 0 47%; }
   .field-grid { grid-template-columns: 1fr; }
-  .recovery .primary { width: 100%; }
-  .live-top { align-items: flex-start; }
+  .recovery-actions, .recovery-actions button, .backup-import button { width: 100%; }
+  .live-top { flex-wrap: wrap; align-items: flex-start; }
+  .live-actions { justify-content: flex-start; }
   .live-top button { font-size: .83rem; }
   .stage { min-height: 366px; }
 }
