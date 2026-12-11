@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15131c">
+  <title>Lottery</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="draw.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar shell">
+    <div class="wordmark"><span class="mark" aria-hidden="true">✳</span><img id="brand-logo" alt="Logo dell’evento" hidden><span id="brand-name">Lottery</span></div>
+    <nav aria-label="Comandi">
+      <button id="sound" class="quiet" type="button" aria-pressed="true">Audio</button>
+      <button id="guide" class="quiet" type="button">Istruzioni</button>
+      <button id="new" class="quiet" type="button" hidden>Nuova estrazione</button>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section id="setup" class="setup-grid" aria-label="Preparazione">
+      <div class="cover">
+        <h1>Lottery<span>.</span></h1>
+        <p>Un biglietto alla volta.</p>
+        <div class="cover-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="sample sample-back"><span>✦</span></div>
+          <div class="sample sample-front"><small>LOTTERY / BIGLIETTO</small><strong>✳</strong><span class="barcode"></span></div>
+          <span class="spark spark-one">✧</span><span class="spark spark-two">✦</span>
+        </div>
+      </div>
+
+      <form id="form" class="card settings">
+        <h2>Prepara l’estrazione</h2>
+        <div id="recovery" class="recovery" hidden>
+          <p id="recovery-summary"></p>
+          <button id="restore" class="secondary" type="button">Recupera ultima estrazione</button>
+        </div>
+        <div class="field-grid">
+          <label>Biglietti venduti
+            <input id="tickets" type="number" min="1" max="15000" step="1" value="100" required>
+          </label>
+          <label>Numero di premi
+            <input id="prize-count" type="number" min="1" max="15000" step="1" value="10" required>
+          </label>
+        </div>
+        <div class="field-grid">
+          <label>Lista dei premi
+            <textarea id="prizes" rows="5" placeholder="Un premio per riga, dal primo all’ultimo"></textarea>
+          </label>
+          <label>Biglietti esclusi <span class="hint">(facoltativo)</span>
+            <textarea id="excluded" rows="5" placeholder="Un numero per riga"></textarea>
+          </label>
+        </div>
+        <details class="branding">
+          <summary>Personalizza titolo e logo</summary>
+          <label>Titolo dell’evento
+            <input id="title" type="text" value="Lottery" maxlength="120">
+          </label>
+          <label>Logo dell’evento
+            <input id="logo" type="file" accept="image/png,image/jpeg,image/webp">
+          </label>
+          <p class="hint">PNG, JPEG o WebP fino a 5 MB. Il logo viene ridotto entro 60 × 60 px.</p>
+          <button id="remove-logo" class="quiet" type="button" hidden>Rimuovi logo</button>
+        </details>
+        <p id="setup-error" class="error" role="alert" hidden></p>
+        <button id="start" class="primary" type="submit">Apri il palco <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+
+    <section id="live" class="live" aria-label="Estrazione" hidden>
+      <div class="live-top">
+        <div>
+          <p id="status" class="status"></p>
+          <h1 id="live-title" tabindex="-1">Palco dell’estrazione</h1>
+        </div>
+        <button id="pause" class="secondary" type="button" title="Scorciatoia F2">Metti in pausa</button>
+      </div>
+      <div class="live-grid">
+        <section id="stage" class="stage" data-phase="ready" aria-label="Biglietto estratto">
+          <div id="confetti" class="confetti" aria-hidden="true"></div>
+          <div class="stage-heading">
+            <span id="display-rank" class="stage-rank"></span>
+            <h2 id="display-prize"></h2>
+          </div>
+          <div class="ticket" aria-hidden="true">
+            <div class="ticket-main">
+              <span class="ticket-label">NUMERO VINCENTE</span>
+              <div class="ticker"><div id="digits" class="digits">—</div></div>
+            </div>
+            <div class="ticket-stub"><span>✳</span><i class="barcode"></i></div>
+          </div>
+          <button id="draw" class="primary draw-button" type="button">Estrai biglietto <span aria-hidden="true">↘</span></button>
+          <p id="stage-note" class="stage-note"></p>
+          <p id="draw-error" class="error" role="alert" hidden></p>
+          <p id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+        </section>
+
+        <aside class="card ledger" aria-labelledby="ledger-title">
+          <div class="ledger-heading"><h2 id="ledger-title">Tabellone</h2><span id="counter"></span></div>
+          <progress id="progress" max="1" value="0" aria-label="Avanzamento estrazione"></progress>
+          <div id="podium" class="podium" aria-label="Primi tre premi"></div>
+          <p id="empty" class="hint">I biglietti vincenti appariranno qui.</p>
+          <ol id="results" class="results" aria-label="Biglietti estratti"></ol>
+          <div id="report-actions" class="report-actions" hidden>
+            <button type="button" class="secondary" id="by-prize">Lista premi</button>
+            <button type="button" class="secondary" id="by-ticket">Lista numerica</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <header class="dialog-header"><h2 id="guide-title">Istruzioni</h2><form method="dialog"><button class="quiet">Chiudi</button></form></header>
+    <div class="dialog-body guide-copy">
+      <div class="wordmark guide-brand"><img id="guide-logo" alt="Logo dell’evento" hidden><span id="guide-brand-name">Lottery</span></div>
+      <h3>Prepara</h3>
+      <p>Indica da 1 a 15.000 biglietti e inserisci i premi dal primo all’ultimo, uno per riga. Le righe vuote vengono tolte. I biglietti esclusi devono essere interi tra 1 e il totale. Ripetere un’esclusione non cambia il conteggio.</p>
+      <h3>Estrai</h3>
+      <p>Apri il palco e fai clic sul biglietto o sul pulsante di estrazione. Ogni clic sorteggia un biglietto tra quelli rimasti. Si parte dall’ultimo premio e si arriva al primo. Puoi usare F2 per mettere in pausa o riprendere.</p>
+      <h3>Recupera e stampa</h3>
+      <p>Ogni biglietto viene salvato prima dell’animazione. Dopo una chiusura accidentale, riapri Lottery allo stesso indirizzo, nello stesso browser e profilo, e usa <strong>Recupera ultima estrazione</strong>. L’ultimo biglietto salvato sarà già sul tabellone. A estrazione conclusa puoi stampare le liste dei premi e dei biglietti in ordine numerico o salvarle in PDF.</p>
+      <p class="hint">Durante l’evento, una persona può annotare a penna i biglietti. Se cancelli i dati del browser o cambi profilo, la sessione salvata potrebbe non essere disponibile.</p>
+      <p class="notice">Lottery è uno <strong>strumento di estrazione</strong>. L’organizzatore è responsabile di verificare le norme applicabili e di provvedere alle eventuali autorizzazioni, comunicazioni al Comune e agli altri adempimenti. <strong>Da usare solo per eventi autorizzati.</strong> Il programma è fornito senza garanzie.</p>
+    </div>
+  </dialog>
+
+  <dialog id="report" aria-labelledby="report-title">
+    <header class="dialog-header"><h2 id="report-title"></h2><form method="dialog"><button class="quiet">Chiudi</button></form></header>
+    <div class="dialog-body">
+      <button id="print" class="secondary" type="button">Stampa / salva in PDF</button>
+      <table id="report-table"><thead><tr><th scope="col">Premio</th><th scope="col">Biglietto</th><th scope="col">Descrizione</th></tr></thead><tbody></tbody></table>
+    </div>
+  </dialog>
+  <section id="print-sheet" hidden aria-hidden="true"></section>
+</body>
+</html>

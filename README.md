@@ -1,0 +1,21 @@
+# Lottery
+
+Strumento per condurre un’estrazione in presenza, con un palco animato e un tabellone dei risultati. Funziona in italiano, anche senza Internet. Apri `index.html` in un browser aggiornato oppure apri `http://localhost/Lottery/` con Apache avviato se la cartella è dentro `htdocs` di XAMPP.
+
+## Preparazione
+
+1. Indica il totale dei biglietti venduti, da 1 a 15.000, e il numero di premi.
+2. Scrivi i premi in ordine dal primo all’ultimo, uno per riga. Lottery elimina le righe vuote e controlla che il conteggio corrisponda.
+3. Inserisci, se necessario, i numeri da escludere, uno per riga. Il programma usa solo gli interi validi e conta ciascuna esclusione una volta. Segnala se i biglietti disponibili sono meno dei premi.
+4. Se vuoi, personalizza il titolo e carica un logo PNG, JPEG o WebP fino a 5 MB. Il logo viene ridotto entro 60 × 60 pixel.
+
+## Estrazione e recupero
+
+- Apri il palco. Ogni clic su **Estrai biglietto** o sul biglietto seleziona un vincitore tra quelli ancora disponibili, dall’ultimo premio al primo.
+- Mentre il biglietto scorre, il programma blocca i clic successivi. Usa **F2** o **Metti in pausa** per fermare l’estrazione tra un premio e l’altro. Puoi regolare l’audio dal pulsante in alto.
+- Ogni vincitore viene salvato nel browser prima di animarlo. Per riprendere dopo una chiusura, torna allo stesso indirizzo con lo stesso browser e profilo, scegli **Recupera ultima estrazione** e poi **Riprendi**. Il tabellone include l’ultimo biglietto salvato, anche se la chiusura è avvenuta durante l’animazione. Il primo biglietto di una nuova estrazione sostituisce la sessione precedente.
+- A estrazione conclusa trovi le liste per premio e per numero di biglietto, con un pulsante per stamparle o salvarle in PDF. Una persona può annotare a penna i biglietti durante l’evento.
+
+## Condizioni d’uso
+
+Lottery è uno **strumento di estrazione**. L’organizzatore è responsabile di verificare le norme applicabili e di provvedere alle eventuali autorizzazioni, comunicazioni al Comune e agli altri adempimenti. **Da usare solo per eventi autorizzati.** Il programma è fornito senza garanzie.
