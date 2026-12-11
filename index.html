@@ -7,7 +7,7 @@
   <title>Lottery</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css?v=temi">
+  <link rel="stylesheet" href="style.css?v=avvertenze">
   <script defer src="draw.js?v=proiettore-backup"></script>
   <script defer src="app.js?v=risultati-csv"></script>
 </head>
@@ -148,6 +148,9 @@
     <header class="dialog-header"><h2 id="guide-title">Istruzioni</h2><form method="dialog"><button class="quiet">Chiudi</button></form></header>
     <div class="dialog-body guide-copy">
       <div class="wordmark guide-brand"><img id="guide-logo" alt="Logo dell’evento" hidden><span id="guide-brand-name">Lottery</span></div>
+      <aside class="notice" role="note" aria-labelledby="usage-warning">
+        <p><strong id="usage-warning">Avvertenza:</strong> Lottery è uno <strong>strumento di estrazione</strong>. L’organizzatore è responsabile di verificare le norme applicabili al proprio evento e di provvedere, se richiesti, alle autorizzazioni, alle comunicazioni al Comune e agli altri adempimenti. <strong>Da usare solo per eventi autorizzati.</strong> Il programma è fornito senza garanzie sul funzionamento o sull’idoneità per uno specifico evento.</p>
+      </aside>
       <h3>Prepara</h3>
       <p>Indica da 1 a 15.000 biglietti e inserisci i premi dal primo all’ultimo, uno per riga. Le righe vuote vengono tolte. I biglietti esclusi devono essere interi tra 1 e il totale. Ripetere un’esclusione non cambia il conteggio.</p>
       <h3>Estrai</h3>
@@ -160,7 +163,6 @@
       <h3>Trasferisci un’estrazione</h3>
       <p>Dopo il primo biglietto usa <strong>Scarica backup</strong> per salvare in un file JSON i premi, le esclusioni e i risultati fino a quel momento. Sull’altro dispositivo apri Lottery e scegli <strong>Carica backup da file</strong> dalla schermata iniziale. Lottery riapre il palco in pausa se ci sono ancora premi da assegnare. Scarica un nuovo file dopo ciascun premio se vuoi conservare lo stato più recente.</p>
       <p class="hint">Durante l’evento, una persona può annotare a penna i biglietti. Se cancelli i dati del browser o cambi profilo, la sessione salvata potrebbe non essere disponibile.</p>
-      <p class="notice">Lottery è uno <strong>strumento di estrazione</strong>. L’organizzatore è responsabile di verificare le norme applicabili e di provvedere alle eventuali autorizzazioni, comunicazioni al Comune e agli altri adempimenti. <strong>Da usare solo per eventi autorizzati.</strong> Il programma è fornito senza garanzie.</p>
     </div>
   </dialog>
 

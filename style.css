@@ -16,7 +16,9 @@
   --secondary-hover: #e3d7ff;
   --surface-hover: #332c43;
   --surface-tint: #2b2339;
-  --notice-line: #6d5f86;
+  --notice-line: #ff9a52;
+  --notice-base: #3a271b;
+  --notice-text: #fff0dc;
   --cover-base: #292236;
   --cover-glow: #4f3d71;
   --cover-line: #554666;
@@ -52,7 +54,9 @@
   --secondary-hover: #ecddff;
   --surface-hover: #ede5f1;
   --surface-tint: #f1e9f8;
-  --notice-line: #a791bb;
+  --notice-line: #e65300;
+  --notice-base: #fff2dd;
+  --notice-text: #302319;
   --cover-base: #eee2f4;
   --cover-glow: #dec9ed;
   --cover-line: #bda7ca;
@@ -179,7 +183,15 @@ input[type="file"] { font-size: .85rem; }
 .branding summary { cursor: pointer; color: var(--accent-secondary); font-weight: 700; }
 .branding label, .branding p { margin-top: .65rem; }
 .hint { color: var(--muted); font-size: .85rem; font-weight: 400; }
-.notice { padding: .85rem 1rem; border: 1px solid var(--notice-line); border-radius: .7rem; background: var(--surface-tint); overflow-wrap: anywhere; }
+.notice {
+  margin-bottom: 1.25rem;
+  padding: clamp(.85rem, 3vw, 1.2rem);
+  border-inline-start: .3rem solid var(--notice-line);
+  border-radius: 0 .45rem .45rem 0;
+  background: var(--notice-base);
+  color: var(--notice-text);
+  overflow-wrap: anywhere;
+}
 .recovery {
   grid-column: 1 / -1;
   display: flex;
