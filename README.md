@@ -15,6 +15,7 @@ Strumento per condurre un’estrazione in presenza, con un palco animato e un ta
 - Mentre il biglietto scorre, il programma blocca i clic successivi. Usa **F2** o **Metti in pausa** per fermare l’estrazione tra un premio e l’altro. Puoi regolare l’audio dal pulsante in alto.
 - Ogni vincitore viene salvato nel browser prima di animarlo. Per riprendere dopo una chiusura, torna allo stesso indirizzo con lo stesso browser e profilo, scegli **Recupera ultima estrazione** e poi **Riprendi**. Il tabellone include l’ultimo biglietto salvato, anche se la chiusura è avvenuta durante l’animazione. Il primo biglietto di una nuova estrazione sostituisce la sessione precedente.
 - A estrazione conclusa trovi le liste per premio e per numero di biglietto, con un pulsante per stamparle o salvarle in PDF. Una persona può annotare a penna i biglietti durante l’evento.
+- Nel tabellone finale, **Cerca il tuo biglietto** dice se un numero ha vinto e mostra il premio assegnato. Segnala anche i numeri esclusi dall’estrazione.
 
 ## Proiettore e backup
 

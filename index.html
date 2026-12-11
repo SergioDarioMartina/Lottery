@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#15131c">
   <title>Lottery</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=proiettore-backup">
+  <link rel="stylesheet" href="style.css?v=cerca-biglietto">
   <script defer src="draw.js?v=proiettore-backup"></script>
-  <script defer src="app.js?v=proiettore-backup"></script>
+  <script defer src="app.js?v=cerca-biglietto"></script>
 </head>
 <body>
   <header class="topbar shell">
@@ -116,6 +116,16 @@
         <aside class="card ledger" aria-labelledby="ledger-title">
           <div class="ledger-heading"><h2 id="ledger-title">Tabellone</h2><span id="counter"></span></div>
           <progress id="progress" max="1" value="0" aria-label="Avanzamento estrazione"></progress>
+          <form id="ticket-search" class="ticket-search" aria-labelledby="ticket-search-title" hidden>
+            <h3 id="ticket-search-title" tabindex="-1">Cerca il tuo biglietto</h3>
+            <label for="ticket-number">Numero del biglietto</label>
+            <div class="ticket-search-row">
+              <input id="ticket-number" type="text" inputmode="numeric" enterkeyhint="search" autocomplete="off" aria-describedby="ticket-search-range ticket-search-result">
+              <button class="primary" type="submit">Cerca</button>
+            </div>
+            <p id="ticket-search-range" class="hint"></p>
+            <p id="ticket-search-result" role="status" aria-atomic="true"></p>
+          </form>
           <div id="podium" class="podium" aria-label="Primi tre premi"></div>
           <p id="empty" class="hint">I biglietti vincenti appariranno qui.</p>
           <ol id="results" class="results" aria-label="Biglietti estratti"></ol>
@@ -139,6 +149,7 @@
       <p>Usa <strong>Modalità proiettore</strong> per ingrandire il biglietto e il nome del premio. Per tornare al tabellone premi <strong>Esci da proiettore</strong> oppure Esc.</p>
       <h3>Recupera e stampa</h3>
       <p>Ogni biglietto viene salvato prima dell’animazione. Dopo una chiusura accidentale, riapri Lottery allo stesso indirizzo, nello stesso browser e profilo, e usa <strong>Recupera ultima estrazione</strong>. L’ultimo biglietto salvato sarà già sul tabellone. A estrazione conclusa puoi stampare le liste dei premi e dei biglietti in ordine numerico o salvarle in PDF.</p>
+      <p>A estrazione conclusa trovi anche <strong>Cerca il tuo biglietto</strong> nel tabellone. Inserisci il numero e premi <strong>Cerca</strong> per sapere se ha vinto e quale premio.</p>
       <h3>Trasferisci un’estrazione</h3>
       <p>Dopo il primo biglietto usa <strong>Scarica backup</strong> per salvare in un file JSON i premi, le esclusioni e i risultati fino a quel momento. Sull’altro dispositivo apri Lottery e scegli <strong>Carica backup da file</strong> dalla schermata iniziale. Lottery riapre il palco in pausa se ci sono ancora premi da assegnare. Scarica un nuovo file dopo ciascun premio se vuoi conservare lo stato più recente.</p>
       <p class="hint">Durante l’evento, una persona può annotare a penna i biglietti. Se cancelli i dati del browser o cambi profilo, la sessione salvata potrebbe non essere disponibile.</p>

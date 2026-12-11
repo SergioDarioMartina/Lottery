@@ -155,6 +155,7 @@ function renderControls() {
   $('new').disabled = false;
   $('stage').dataset.canDraw = String(!paused && !complete);
   $('report-actions').hidden = !complete;
+  $('ticket-search').hidden = !complete;
   $('status').textContent = complete ? 'Estrazione conclusa' : paused ? 'In pausa' : 'Estrazione attiva';
   $('status').dataset.state = complete ? 'complete' : paused ? 'paused' : 'active';
   const next = session.prizes.length - session.winners.length;
@@ -172,6 +173,9 @@ function openStage(state, restored) {
   $('stage').dataset.phase = restored ? 'revealed' : 'ready';
   $('results').replaceChildren();
   $('announcement').textContent = '';
+  $('ticket-search').reset();
+  $('ticket-search-range').textContent = `Numeri da 1 a ${state.total.toLocaleString('it-IT')}.`;
+  showTicketSearchResult();
   message('draw-error');
   applyBrand(state.title, state.logo);
   buildPodium();
@@ -365,8 +369,8 @@ async function draw() {
     $('backup-live').disabled = false;
     renderControls();
     if (restoreFocus && document.activeElement === document.body) {
-      const finalControl = document.body.classList.contains('projector-mode') ? 'projector' : 'by-prize';
-      ($('draw').hidden ? $(finalControl) : $('draw')).focus();
+      const finalControl = document.body.classList.contains('projector-mode') ? 'projector' : 'ticket-search-title';
+      ($('draw').hidden ? $(finalControl) : $('draw')).focus({ preventScroll: true });
     }
   }
 }
@@ -375,6 +379,36 @@ function togglePause() {
   if (!session || busy || session.winners.length === session.prizes.length) return;
   paused = !paused;
   renderControls();
+}
+
+function showTicketSearchResult(text = '', kind = '') {
+  const result = $('ticket-search-result');
+  result.dataset.kind = kind;
+  result.textContent = text;
+  if (kind === 'error') $('ticket-number').setAttribute('aria-invalid', 'true');
+  else $('ticket-number').removeAttribute('aria-invalid');
+}
+
+function searchTicket(event) {
+  event.preventDefault();
+  if (!session || busy || session.winners.length !== session.prizes.length) return;
+
+  const value = $('ticket-number').value.trim();
+  const ticket = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isInteger(ticket) || ticket < 1 || ticket > session.total) {
+    showTicketSearchResult(`Inserisci un numero intero da 1 a ${session.total.toLocaleString('it-IT')}.`, 'error');
+    return;
+  }
+
+  const index = session.winners.indexOf(ticket);
+  if (index >= 0) {
+    const { rank, prize } = engine.result(session, index);
+    showTicketSearchResult(`Il biglietto ${ticket} ha vinto il ${rank}° premio: ${prize}.`, 'winner');
+  } else if (session.excluded.includes(ticket)) {
+    showTicketSearchResult(`Il biglietto ${ticket} era escluso dall’estrazione.`);
+  } else {
+    showTicketSearchResult(`Il biglietto ${ticket} non ha vinto.`);
+  }
 }
 
 function openReport(numeric) {
@@ -526,6 +560,8 @@ window.addEventListener('keydown', event => {
   }
 });
 $('guide').addEventListener('click', () => $('guide-dialog').showModal());
+$('ticket-search').addEventListener('submit', searchTicket);
+$('ticket-number').addEventListener('input', () => showTicketSearchResult());
 $('by-prize').addEventListener('click', () => openReport(false));
 $('by-ticket').addEventListener('click', () => openReport(true));
 $('print').addEventListener('click', () => window.print());
