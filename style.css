@@ -350,6 +350,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 #ticket-search-result[data-kind="error"] { color: var(--error); }
 
 dialog { padding: 0; width: min(680px, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 1rem; }
+dialog.report-numeric { width: min(1080px, calc(100% - 1.5rem)); }
 dialog::backdrop { background: var(--backdrop); }
 .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; top: 0; background: var(--card); padding: .9rem 1.2rem; border-bottom: 1px solid var(--line); }
 .dialog-body { padding: 1rem 1.2rem 1.3rem; }
@@ -358,9 +359,65 @@ dialog::backdrop { background: var(--backdrop); }
 .guide-copy p + h3, .guide-copy p + p { margin-top: 1rem; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 .dialog-body table { margin-top: 1rem; }
-th, td { padding: .52rem .36rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-th:nth-child(2), td:nth-child(2) { white-space: nowrap; }
-td:last-child { width: 100%; }
+th, td { padding: .52rem .6rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: top; }
+#report-table th:first-child, #report-table td:first-child,
+#report-table th:nth-child(2), #report-table td:nth-child(2),
+#print-sheet > table th:first-child, #print-sheet > table td:first-child,
+#print-sheet > table th:nth-child(2), #print-sheet > table td:nth-child(2) {
+  width: 1%;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+  padding-inline-end: 1.25rem;
+}
+#report-table th:first-child, #report-table td:first-child,
+#print-sheet > table th:first-child, #print-sheet > table td:first-child { min-width: 4.5rem; }
+#report-table th:nth-child(2), #report-table td:nth-child(2),
+#print-sheet > table th:nth-child(2), #print-sheet > table td:nth-child(2) { min-width: 6.5rem; }
+
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: .85rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+.matrix-card {
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  overflow: hidden;
+  background: var(--base);
+  break-inside: avoid;
+}
+.matrix-title {
+  padding: .45rem .6rem;
+  text-align: center;
+  font-size: .95rem;
+  font-weight: 800;
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-tint);
+  color: var(--accent-secondary);
+  border-bottom: 1px solid var(--line);
+}
+.dialog-body .matrix-table { margin-top: 0; }
+.matrix-table th, .matrix-table td {
+  padding: .36rem .5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  width: 50%;
+}
+.matrix-table th {
+  font-size: .75rem;
+  color: var(--muted);
+  font-weight: 700;
+  background: var(--card);
+}
+.matrix-table td:first-child { font-weight: 750; color: var(--accent); border-inline-end: 1px solid var(--line); }
+.matrix-table th:first-child { border-inline-end: 1px solid var(--line); }
+.matrix-table tbody tr:last-child td { border-bottom: 0; }
 
 .projector-mode .topbar,
 .projector-mode .ledger,
@@ -449,7 +506,9 @@ td:last-child { width: 100%; }
 @media print {
   body { background: white; color: black; }
   body > :not(#print-sheet) { display: none !important; }
-  #print-sheet[hidden] { display: block !important; color-scheme: light; --line: #bbb; }
+  #print-sheet[hidden] { display: block !important; color-scheme: light; --line: #bbb; --base: #fff; --card: #f6f6f6; --surface-tint: #e8e8e8; --accent: #000; --accent-secondary: #000; --muted: #333; }
   #print-sheet h1 { margin-bottom: 1rem; }
-  tr { break-inside: avoid; }
+  #print-sheet .matrix-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-top: .5rem; }
+  #print-sheet .matrix-card { border-radius: .35rem; }
+  tr, .matrix-card { break-inside: avoid; }
 }

@@ -567,27 +567,88 @@ function downloadResultsCsv() {
   downloadFile(contents, 'text/csv;charset=utf-8', filename);
 }
 
+function buildMatrixGrid(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const start = Math.floor((row.ticket - 1) / 100) * 100 + 1;
+    if (!groups.has(start)) groups.set(start, []);
+    groups.get(start).push(row);
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'matrix-grid';
+  for (const [start, items] of groups) {
+    const card = document.createElement('section');
+    card.className = 'matrix-card';
+
+    const title = document.createElement('h3');
+    title.className = 'matrix-title';
+    title.textContent = `${start} - ${start + 99}`;
+
+    const table = document.createElement('table');
+    table.className = 'matrix-table';
+    const headRow = table.createTHead().insertRow();
+    for (const label of ['N° biglietto', 'N° premio']) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = label;
+      headRow.append(th);
+    }
+
+    const body = table.createTBody();
+    for (const { ticket, rank, prize } of items) {
+      const tr = body.insertRow();
+      tr.title = prize;
+      const ticketCell = tr.insertCell();
+      ticketCell.textContent = ticket;
+      const rankCell = tr.insertCell();
+      rankCell.textContent = `${rank}°`;
+    }
+
+    card.append(title, table);
+    grid.append(card);
+  }
+  return grid;
+}
+
 function openReport(numeric) {
   const rows = resultsByPrize(session);
-  if (numeric) rows.sort((a, b) => a.ticket - b.ticket);
-  const heading = numeric ? 'Biglietti in ordine numerico' : 'Lista dei premi';
+  const heading = numeric ? 'Biglietti per matrice (100)' : 'Lista dei premi';
   $('report-title').textContent = heading;
+  $('report').classList.toggle('report-numeric', numeric);
+
   const table = $('report-table');
-  const body = table.tBodies[0];
-  const fragment = document.createDocumentFragment();
-  for (const { rank, ticket, prize } of rows) {
-    const row = document.createElement('tr');
-    for (const value of [`${rank}°`, ticket, prize]) {
-      row.insertCell().textContent = value;
-    }
-    fragment.append(row);
-  }
-  body.replaceChildren(fragment);
+  const matrix = $('report-matrix');
   const printTitle = document.createElement('h1');
   printTitle.textContent = `${session.title} · ${heading}`;
-  const printTable = table.cloneNode(true);
-  printTable.removeAttribute('id');
-  $('print-sheet').replaceChildren(printTitle, printTable);
+
+  if (numeric) {
+    rows.sort((a, b) => a.ticket - b.ticket);
+    const grid = buildMatrixGrid(rows);
+    table.hidden = true;
+    matrix.hidden = false;
+    matrix.replaceChildren(...grid.childNodes);
+    const printGrid = matrix.cloneNode(true);
+    printGrid.removeAttribute('id');
+    $('print-sheet').replaceChildren(printTitle, printGrid);
+  } else {
+    const body = table.tBodies[0];
+    const fragment = document.createDocumentFragment();
+    for (const { rank, ticket, prize } of rows) {
+      const row = document.createElement('tr');
+      for (const value of [`${rank}°`, ticket, prize]) {
+        row.insertCell().textContent = value;
+      }
+      fragment.append(row);
+    }
+    body.replaceChildren(fragment);
+    table.hidden = false;
+    matrix.hidden = true;
+    const printTable = table.cloneNode(true);
+    printTable.removeAttribute('id');
+    $('print-sheet').replaceChildren(printTitle, printTable);
+  }
+
   $('report').showModal();
 }
 

@@ -7,9 +7,9 @@
   <title>Lottery</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css?v=utility-1">
+  <link rel="stylesheet" href="style.css?v=utility-3">
   <script defer src="draw.js?v=utility-1"></script>
-  <script defer src="app.js?v=utility-1"></script>
+  <script defer src="app.js?v=utility-2"></script>
 </head>
 <body>
   <header class="topbar shell">
@@ -194,6 +194,7 @@
     <div class="dialog-body">
       <button id="print" class="secondary" type="button">Stampa / salva in PDF</button>
       <table id="report-table"><thead><tr><th scope="col">Premio</th><th scope="col">Biglietto</th><th scope="col">Descrizione</th></tr></thead><tbody></tbody></table>
+      <div id="report-matrix" class="matrix-grid" hidden></div>
     </div>
   </dialog>
   <section id="print-sheet" hidden aria-hidden="true"></section>
