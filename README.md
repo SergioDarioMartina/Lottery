@@ -1,6 +1,10 @@
 # Lottery
 
-Strumento per condurre un’estrazione in presenza, con un palco animato e un tabellone dei risultati. Funziona in italiano, anche senza Internet. Apri `index.html` in un browser aggiornato oppure apri `http://localhost/Lottery/` con Apache avviato se la cartella è dentro `htdocs` di XAMPP.
+Strumento per condurre un’estrazione in presenza, con un palco animato e un tabellone dei risultati. Funziona in italiano, anche senza Internet.
+
+**Versione online:** [https://sergiodariomartina.github.io/Lottery/](https://sergiodariomartina.github.io/Lottery/)
+
+In alternativa, apri `index.html` in un browser aggiornato oppure apri `http://localhost/Lottery/` con Apache avviato se la cartella è dentro `htdocs` di XAMPP.
 
 ## Preparazione
 
