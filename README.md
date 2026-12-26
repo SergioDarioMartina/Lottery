@@ -34,3 +34,7 @@ Usa **Scuro** e **Chiaro** in cima alla pagina per cambiare tema. Lottery ricord
 ## Condizioni d’uso
 
 Lottery è uno **strumento di estrazione**. L’organizzatore è responsabile di verificare le norme applicabili e di provvedere alle eventuali autorizzazioni, comunicazioni al Comune e agli altri adempimenti. **Da usare solo per eventi autorizzati.** Il programma è fornito senza garanzie.
+
+## Sviluppo
+
+Progetto sviluppato con il supporto di strumenti di AI (Google Antigravity e ChatGPT Codex).
