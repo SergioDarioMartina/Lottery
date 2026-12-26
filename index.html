@@ -7,9 +7,9 @@
   <title>Lottery</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css?v=utility-3">
+  <link rel="stylesheet" href="style.css?v=utility-4">
   <script defer src="draw.js?v=utility-1"></script>
-  <script defer src="app.js?v=utility-2"></script>
+  <script defer src="app.js?v=utility-3"></script>
 </head>
 <body>
   <header class="topbar shell">
@@ -180,7 +180,7 @@
       <p>Apri il palco e fai clic sul biglietto o sul pulsante di estrazione. Ogni clic sorteggia un biglietto tra quelli rimasti. Si parte dall’ultimo premio e si arriva al primo. Puoi usare F2 per mettere in pausa o riprendere.</p>
       <p>Usa <strong>Modalità proiettore</strong> per ingrandire il biglietto e il nome del premio. A fine estrazione puoi aprire la <strong>Schermata riepilogativa</strong> a tutto schermo per mostrare podio e numeri estratti al pubblico. Per tornare indietro premi <strong>Esci da proiettore</strong>, <strong>Esci da riepilogo</strong> oppure Esc.</p>
       <h3>Recupera e stampa</h3>
-      <p>Ogni biglietto viene salvato prima dell’animazione. Dopo una chiusura accidentale, riapri Lottery allo stesso indirizzo, nello stesso browser e profilo, e usa <strong>Recupera ultima estrazione</strong>. L’ultimo biglietto salvato sarà già sul tabellone. A estrazione conclusa puoi stampare le liste dei premi e dei biglietti in ordine numerico o salvarle in PDF.</p>
+      <p>Ogni biglietto viene salvato prima dell’animazione. Dopo una chiusura accidentale, riapri Lottery allo stesso indirizzo, nello stesso browser e profilo, e usa <strong>Recupera ultima estrazione</strong>. L’ultimo biglietto salvato sarà già sul tabellone. A estrazione conclusa puoi stampare o salvare in PDF la lista dei premi e la lista numerica divisa in <strong>matrici da 100</strong> (con opzione per mostrare la descrizione del premio e scaricare il CSV per matrice).</p>
       <p>A estrazione conclusa trovi anche <strong>Cerca il tuo biglietto</strong> nel tabellone. Inserisci il numero e premi <strong>Cerca</strong> per sapere se ha vinto e quale premio.</p>
       <p>Dal tabellone finale puoi usare <strong>Scarica CSV</strong> per aprire i risultati in Excel. Il file contiene il numero del premio, il biglietto vincente e la descrizione.</p>
       <h3>Trasferisci un’estrazione</h3>
@@ -192,7 +192,14 @@
   <dialog id="report" aria-labelledby="report-title">
     <header class="dialog-header"><h2 id="report-title"></h2><form method="dialog"><button class="quiet">Chiudi</button></form></header>
     <div class="dialog-body">
-      <button id="print" class="secondary" type="button">Stampa / salva in PDF</button>
+      <div class="report-toolbar">
+        <button id="print" class="secondary" type="button">Stampa / salva in PDF</button>
+        <button id="export-matrix-csv" class="secondary" type="button" hidden>Scarica CSV per matrice</button>
+        <label id="matrix-desc-wrap" class="report-toggle" hidden>
+          <input id="matrix-show-desc" type="checkbox">
+          <span>Mostra descrizione premio</span>
+        </label>
+      </div>
       <table id="report-table"><thead><tr><th scope="col">Premio</th><th scope="col">Biglietto</th><th scope="col">Descrizione</th></tr></thead><tbody></tbody></table>
       <div id="report-matrix" class="matrix-grid" hidden></div>
     </div>

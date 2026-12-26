@@ -567,7 +567,24 @@ function downloadResultsCsv() {
   downloadFile(contents, 'text/csv;charset=utf-8', filename);
 }
 
-function buildMatrixGrid(rows) {
+function matrixRange(ticket) {
+  const start = Math.floor((ticket - 1) / 100) * 100 + 1;
+  return `${start} - ${start + 99}`;
+}
+
+function downloadMatrixCsv() {
+  if (!session || busy || session.winners.length !== session.prizes.length) return;
+  const rows = resultsByPrize(session).sort((a, b) => a.ticket - b.ticket);
+  const lines = ['Matrice;Biglietto;Premio;Descrizione'];
+  for (const { rank, ticket, prize } of rows) {
+    lines.push([csvText(matrixRange(ticket)), ticket, rank, csvText(prize)].join(';'));
+  }
+  const contents = '\uFEFF' + lines.join('\r\n') + '\r\n';
+  const filename = `lottery-matrici-${new Date().toISOString().slice(0, 10)}.csv`;
+  downloadFile(contents, 'text/csv;charset=utf-8', filename);
+}
+
+function buildMatrixGrid(rows, showDesc) {
   const groups = new Map();
   for (const row of rows) {
     const start = Math.floor((row.ticket - 1) / 100) * 100 + 1;
@@ -576,7 +593,7 @@ function buildMatrixGrid(rows) {
   }
 
   const grid = document.createElement('div');
-  grid.className = 'matrix-grid';
+  grid.className = showDesc ? 'matrix-grid has-desc' : 'matrix-grid';
   for (const [start, items] of groups) {
     const card = document.createElement('section');
     card.className = 'matrix-card';
@@ -599,10 +616,18 @@ function buildMatrixGrid(rows) {
     for (const { ticket, rank, prize } of items) {
       const tr = body.insertRow();
       tr.title = prize;
+      if (showDesc) tr.className = 'matrix-entry-row';
       const ticketCell = tr.insertCell();
       ticketCell.textContent = ticket;
       const rankCell = tr.insertCell();
       rankCell.textContent = `${rank}°`;
+      if (showDesc) {
+        const descRow = body.insertRow();
+        descRow.className = 'matrix-desc-row';
+        const descCell = descRow.insertCell();
+        descCell.colSpan = 2;
+        descCell.textContent = prize;
+      }
     }
 
     card.append(title, table);
@@ -611,27 +636,38 @@ function buildMatrixGrid(rows) {
   return grid;
 }
 
+function renderNumericReport() {
+  if (!session) return;
+  const heading = 'Biglietti per matrice (100)';
+  const showDesc = $('matrix-show-desc').checked;
+  const rows = resultsByPrize(session).sort((a, b) => a.ticket - b.ticket);
+  const grid = buildMatrixGrid(rows, showDesc);
+  const matrix = $('report-matrix');
+  matrix.classList.toggle('has-desc', showDesc);
+  matrix.replaceChildren(...grid.childNodes);
+  const printTitle = document.createElement('h1');
+  printTitle.textContent = `${session.title} · ${heading}`;
+  const printGrid = matrix.cloneNode(true);
+  printGrid.removeAttribute('id');
+  $('print-sheet').replaceChildren(printTitle, printGrid);
+}
+
 function openReport(numeric) {
-  const rows = resultsByPrize(session);
   const heading = numeric ? 'Biglietti per matrice (100)' : 'Lista dei premi';
   $('report-title').textContent = heading;
   $('report').classList.toggle('report-numeric', numeric);
+  $('export-matrix-csv').hidden = !numeric;
+  $('matrix-desc-wrap').hidden = !numeric;
 
   const table = $('report-table');
   const matrix = $('report-matrix');
-  const printTitle = document.createElement('h1');
-  printTitle.textContent = `${session.title} · ${heading}`;
 
   if (numeric) {
-    rows.sort((a, b) => a.ticket - b.ticket);
-    const grid = buildMatrixGrid(rows);
     table.hidden = true;
     matrix.hidden = false;
-    matrix.replaceChildren(...grid.childNodes);
-    const printGrid = matrix.cloneNode(true);
-    printGrid.removeAttribute('id');
-    $('print-sheet').replaceChildren(printTitle, printGrid);
+    renderNumericReport();
   } else {
+    const rows = resultsByPrize(session);
     const body = table.tBodies[0];
     const fragment = document.createDocumentFragment();
     for (const { rank, ticket, prize } of rows) {
@@ -644,6 +680,8 @@ function openReport(numeric) {
     body.replaceChildren(fragment);
     table.hidden = false;
     matrix.hidden = true;
+    const printTitle = document.createElement('h1');
+    printTitle.textContent = `${session.title} · ${heading}`;
     const printTable = table.cloneNode(true);
     printTable.removeAttribute('id');
     $('print-sheet').replaceChildren(printTitle, printTable);
@@ -830,6 +868,10 @@ $('ticket-number').addEventListener('input', () => showTicketSearchResult());
 $('by-prize').addEventListener('click', () => openReport(false));
 $('by-ticket').addEventListener('click', () => openReport(true));
 $('export-csv').addEventListener('click', downloadResultsCsv);
+$('export-matrix-csv').addEventListener('click', downloadMatrixCsv);
+$('matrix-show-desc').addEventListener('change', () => {
+  if ($('report').classList.contains('report-numeric')) renderNumericReport();
+});
 $('print').addEventListener('click', () => window.print());
 $('sound').addEventListener('click', () => {
   setSound(!sound);
