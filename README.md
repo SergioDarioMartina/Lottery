@@ -38,3 +38,9 @@ Lottery è uno **strumento di estrazione**. L’organizzatore è responsabile di
 ## Sviluppo
 
 Progetto sviluppato con il supporto di strumenti di AI (Google Antigravity e ChatGPT Codex).
+
+Per eseguire i test automatici della logica di estrazione (`draw.js`, solo per sviluppo — non servono per usare il sito):
+
+```bash
+node --test
+```

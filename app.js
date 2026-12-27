@@ -567,8 +567,12 @@ function downloadResultsCsv() {
   downloadFile(contents, 'text/csv;charset=utf-8', filename);
 }
 
+function matrixStart(ticket) {
+  return Math.floor((ticket - 1) / 100) * 100 + 1;
+}
+
 function matrixRange(ticket) {
-  const start = Math.floor((ticket - 1) / 100) * 100 + 1;
+  const start = matrixStart(ticket);
   return `${start} - ${start + 99}`;
 }
 
@@ -587,7 +591,7 @@ function downloadMatrixCsv() {
 function buildMatrixGrid(rows, showDesc) {
   const groups = new Map();
   for (const row of rows) {
-    const start = Math.floor((row.ticket - 1) / 100) * 100 + 1;
+    const start = matrixStart(row.ticket);
     if (!groups.has(start)) groups.set(start, []);
     groups.get(start).push(row);
   }
